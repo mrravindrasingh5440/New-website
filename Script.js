@@ -1,79 +1,370 @@
+const gameDisplay = document.querySelector("#gamedisplay");
 
-gsap.from("#display-header .recod" ,{
-    x: 50,
-    rotate :360,
-    delay: 0.5,
-});
+const hitValue = document.querySelector("#hitval");
 
-gsap.from("#display-header h2",{
+const timerDisplay = document.querySelector("#timer");
 
-    y:-100,
-    rotate :0,
-    delay: .5,
-});
+const scoreDisplay = document.querySelector("#score");
 
-gsap.from("#display-header .box",{
-    y:-100,
-    rotate :0,
-    delay: .5,
-});
-gsap.from("#gamedisplay",{
-    y:80,
-    delay: .05,
-});
-var timer = 60;
-var scor = 0; 
-var rm = 0;
-document.querySelector(".recod").addEventListener("EnterMouse",function(){
-    gsap.to(".recod",{
-        rotate:720,
-    })
-})
- document.querySelector("#restart").addEventListener("click", function(){
-    location.reload();
-});
-function getBubble(){
-clutter = "";
-for(var i=1; i<=140; i++){
-    var rn = Math.floor(Math.random()*10);
-    clutter += `<div id = "bubble1">${rn}</div>`
-    document.querySelector("#gamedisplay").innerHTML = clutter;
-}
+const gameOverScreen = document.querySelector("#displayhied");
+
+const finalScoreDisplay = document.querySelector("#finalscore");
+
+const restartButton = document.querySelector("#restart");
+
+let score = 0;
+
+let time = 60;
+
+let targetNumber = 0;
+
+let timerInterval = null;
+
+let gameRunning = false;
+
+let totalBubbles = 140;
+
+
+function randomNumber() {
+
+    return Math.floor(Math.random() * 10);
+
 }
 
-function hit(){
- rm = Math.floor(Math.random()*10);
-    document.querySelector("#hitval").textContent = rm;
-}
+function generateHitNumber() {
 
-function runtime(){
-    setInterval (function(){
-        if (timer>0){
-            timer--;
-            document.querySelector("#timer").innerHTML = timer; 
-        }else{
-            clearInterval(timer);
-            document.querySelector("#scoreval").innerHTML = scor;
-            document.querySelector("#youscore").innerHTML = "Your Score: 😀";
-            document.querySelector("#displayhied").style.display = "block";
-            document.getElementById("displayhied").style.display = "flex";
+    targetNumber = randomNumber();
+
+    hitValue.textContent = targetNumber;
+
+    // Hit number animation
+
+    hitValue.animate(
+        [
+            {
+                transform: "scale(0.7)",
+                opacity: 0.5
+            },
+            {
+                transform: "scale(1.15)",
+                opacity: 1
+            },
+            {
+                transform: "scale(1)",
+                opacity: 1
+            }
+        ],
+        {
+            duration: 300,
+            easing: "ease-out"
         }
-    },1000);
+    );
+
 }
 
-function getScore(){
-scor += 10;
-document.querySelector("#score").textContent = scor;
+function updateScore() {
+
+    score += 10;
+
+    scoreDisplay.textContent = score;
+
+    // Score animation
+
+    scoreDisplay.animate(
+        [
+            {
+                transform: "scale(1)",
+                color: "#7c9dff"
+            },
+            {
+                transform: "scale(1.35)",
+                color: "#35e9bd"
+            },
+            {
+                transform: "scale(1)",
+                color: "#7c9dff"
+            }
+        ],
+        {
+            duration: 300,
+            easing: "ease-out"
+        }
+    );
+
 }
-document.querySelector("#gamedisplay").addEventListener("click", function(e){
-    var clickdnum = Number((e.target.textContent));
-    if (clickdnum === rm){
-        getScore();
-        hit(); 
-        getBubble();
+
+
+function generateBubbles() {
+
+    gameDisplay.innerHTML = "";
+
+    const screenWidth = window.innerWidth;
+
+    let bubbleSize = 52;
+
+    let gap = 10;
+
+    // Responsive bubble sizes
+
+    if (screenWidth <= 360) {
+
+        bubbleSize = 34;
+        gap = 7;
+
     }
-}) 
 
-hit();
-runtime();
-getBubble();
+    else if (screenWidth <= 600) {
+
+        bubbleSize = 39;
+        gap = 7;
+
+    }
+
+    else if (screenWidth <= 900) {
+
+        bubbleSize = 46;
+        gap = 8;
+
+    }
+
+    // Calculate columns
+
+    const areaWidth = gameDisplay.clientWidth;
+
+    const columns = Math.max(
+        1,
+        Math.floor(
+            (areaWidth + gap) / (bubbleSize + gap)
+        )
+    );
+
+    // Bubble quantity
+
+    const bubbleCount = Math.max(
+        totalBubbles,
+        columns * 10
+    );
+
+    let bubbleNumbers = [];
+
+    // Generate random numbers
+
+    for (let i = 0; i < bubbleCount; i++) {
+
+        bubbleNumbers.push(randomNumber());
+
+    }
+
+    // Make sure current target exists
+
+    if (!bubbleNumbers.includes(targetNumber)) {
+
+        const randomIndex = Math.floor(
+            Math.random() * bubbleNumbers.length
+        );
+
+        bubbleNumbers[randomIndex] = targetNumber;
+
+    }
+
+    // Shuffle bubbles
+
+    for (let i = bubbleNumbers.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [bubbleNumbers[i], bubbleNumbers[j]] =
+            [bubbleNumbers[j], bubbleNumbers[i]];
+
+    }
+
+    // Create bubble elements
+
+    bubbleNumbers.forEach((number, index) => {
+
+        const bubble = document.createElement("div");
+
+        bubble.classList.add("bubble");
+
+        bubble.textContent = number;
+
+        bubble.dataset.number = number;
+
+        bubble.style.animationDelay =
+            `${Math.min(index * 0.002, 0.25)}s`;
+
+        gameDisplay.appendChild(bubble);
+
+    });
+
+}
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(function () {
+
+        if (!gameRunning) {
+            return;
+        }
+
+        time--;
+
+        timerDisplay.textContent = time;
+
+        // Timer warning animation
+
+        if (time <= 10) {
+
+            timerDisplay.style.color = "#ff657c";
+
+            timerDisplay.animate(
+                [
+                    {
+                        transform: "scale(1)"
+                    },
+                    {
+                        transform: "scale(1.15)"
+                    },
+                    {
+                        transform: "scale(1)"
+                    }
+                ],
+                {
+                    duration: 300
+                }
+            );
+
+        }
+
+        if (time <= 0) {
+
+            endGame();
+
+        }
+
+    }, 1000);
+
+}
+
+function endGame() {
+
+    gameRunning = false;
+
+    clearInterval(timerInterval);
+
+    finalScoreDisplay.textContent = score;
+
+    gameOverScreen.classList.add("show");
+
+}
+
+
+gameDisplay.addEventListener("click", function (event) {
+
+    if (!gameRunning) {
+        return;
+    }
+
+    const clickedBubble = event.target.closest(".bubble");
+
+    if (!clickedBubble) {
+        return;
+    }
+
+    const clickedNumber = Number(
+        clickedBubble.dataset.number
+    );
+
+
+    if (clickedNumber === targetNumber) {
+
+        clickedBubble.classList.add("correct");
+
+        // Update score
+
+        updateScore();
+
+        // Remove bubble
+
+        setTimeout(function () {
+
+            clickedBubble.remove();
+
+        }, 220);
+
+        // Generate new hit number
+
+        generateHitNumber();
+
+    }
+
+    else {
+
+        clickedBubble.classList.remove("wrong");
+
+        // Restart animation
+
+        void clickedBubble.offsetWidth;
+
+        clickedBubble.classList.add("wrong");
+
+    }
+
+});
+
+
+function startGame() {
+
+    // Reset game variables
+
+    score = 0;
+
+    time = 60;
+
+    gameRunning = true;
+
+    // Reset display
+
+    scoreDisplay.textContent = score;
+
+    timerDisplay.textContent = time;
+
+    timerDisplay.style.color = "#ffbd59";
+
+    // Hide game over screen
+
+    gameOverScreen.classList.remove("show");
+
+    // Generate new hit number
+
+    generateHitNumber();
+
+    // Generate bubbles
+
+    generateBubbles();
+
+    // Start timer
+
+    startTimer();
+
+}
+
+restartButton.addEventListener("click", function () {
+
+    startGame();
+
+});
+
+let resizeTimeout = null;
+window.addEventListener("resize", function () {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(function () {
+        if (gameRunning) {
+            generateBubbles();
+        }
+    }, 250);
+});
+
+startGame();
