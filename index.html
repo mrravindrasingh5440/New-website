@@ -1,42 +1,120 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="Style.css">
-    <title>Document</title>
+
+    <title>B - Bubble Hit Game</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    <div id="main">
-        <div id="display">
+
+    <main id="main">
+
+        <section id="display">
+
+            <!-- HEADER -->
+            <header id="header">
+
+                <div class="brand">
+
+                    <div class="brand-logo">
+                        <span>B</span>
+                    </div>
+
+                    <div class="brand-info">
+                        <h1>BUBBLE HIT</h1>
+                        <p>NUMBER CHALLENGE</p>
+                    </div>
+
+                </div>
+
+                <!-- STATS CARDS -->
+                <div class="stats">
+
+                    <div class="stat-card hit-card">
+                        <div class="stat-top">
+                            <span class="stat-label">HIT</span>
+                            <span class="stat-icon">◎</span>
+                        </div>
+
+                        <div id="hitval">5</div>
+                    </div>
+
+                    <div class="stat-card timer-card">
+                        <div class="stat-top">
+                            <span class="stat-label">TIME</span>
+                            <span class="stat-icon">◷</span>
+                        </div>
+
+                        <div id="timer">60</div>
+                    </div>
+
+                    <div class="stat-card score-card">
+                        <div class="stat-top">
+                            <span class="stat-label">LIVE SCORE</span>
+                            <span class="stat-icon">✦</span>
+                        </div>
+
+                        <div id="score">0</div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- GAME AREA -->
+            <div id="gamedisplay"></div>
+
+            <!-- GAME OVER -->
             <div id="displayhied">
-                <div id="scorecontainer">
-                <div id="youscore">Your Score:😀</div>
-                <div id="scoreval"></div>
+
+                <div class="gameover-card">
+
+                    <div class="gameover-icon">🏆</div>
+
+                    <h2>GAME OVER</h2>
+
+                    <p>Your final score</p>
+
+                    <div id="finalscore">0</div>
+
+                    <button id="restart">
+                        <span>↻</span>
+                        PLAY AGAIN
+                    </button>
+
                 </div>
-                <div id="text">game over</div>
-                <button id="restart">Restart</button>
+
             </div>
-            <div id="display-header">
-                <div class="box">
-                    <h2>Hit</h2>
-                    <div id="hitval" class="recod">0</div>
-                    
-                </div>
-                <div class="box">
-                    <h2>Time</h2>
-                    <div id="timer" class="recod">60</div>
-                </div>
-                <div class="box">
-                    <h2>Score</h2>
-                    <div id="score" class="recod">0</div>
-                </div>
-            </div>
-            <div id="gamedisplay">
-            </div>
-        </div>
-    </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/all.min.js" integrity="sha512-4TkOavuOc65oG2lOTBdhfdLw9Bpr9tm0D53Kuk4rFVyV/RsXw5gmnYurKlwksWA9336K23TsgQhE0Mw568nKsw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="Script.js"></script>
+
+            <!-- FOOTER -->
+            <footer id="footer">
+
+                <span class="footer-line"></span>
+
+                <p>
+                    Created by
+                    <strong>Ravindra Singh</strong>
+                </p>
+
+                <span class="footer-line"></span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
