@@ -1,3 +1,14 @@
+
+// =====================================
+// BUBBLE HIT GAME
+// Created by Ravindra Singh
+// =====================================
+
+
+// =====================================
+// SELECT ELEMENTS
+// =====================================
+
 const gameDisplay = document.querySelector("#gamedisplay");
 
 const hitValue = document.querySelector("#hitval");
@@ -12,6 +23,11 @@ const finalScoreDisplay = document.querySelector("#finalscore");
 
 const restartButton = document.querySelector("#restart");
 
+
+// =====================================
+// GAME VARIABLES
+// =====================================
+
 let score = 0;
 
 let time = 60;
@@ -25,11 +41,20 @@ let gameRunning = false;
 let totalBubbles = 140;
 
 
+// =====================================
+// RANDOM NUMBER
+// =====================================
+
 function randomNumber() {
 
     return Math.floor(Math.random() * 10);
 
 }
+
+
+// =====================================
+// GENERATE HIT NUMBER
+// =====================================
 
 function generateHitNumber() {
 
@@ -62,6 +87,11 @@ function generateHitNumber() {
 
 }
 
+
+// =====================================
+// UPDATE SCORE
+// =====================================
+
 function updateScore() {
 
     score += 10;
@@ -93,6 +123,10 @@ function updateScore() {
 
 }
 
+
+// =====================================
+// GENERATE BUBBLES
+// =====================================
 
 function generateBubbles() {
 
@@ -199,6 +233,11 @@ function generateBubbles() {
 
 }
 
+
+// =====================================
+// START TIMER
+// =====================================
+
 function startTimer() {
 
     clearInterval(timerInterval);
@@ -248,6 +287,11 @@ function startTimer() {
 
 }
 
+
+// =====================================
+// END GAME
+// =====================================
+
 function endGame() {
 
     gameRunning = false;
@@ -260,6 +304,10 @@ function endGame() {
 
 }
 
+
+// =====================================
+// BUBBLE CLICK EVENT
+// =====================================
 
 gameDisplay.addEventListener("click", function (event) {
 
@@ -277,6 +325,10 @@ gameDisplay.addEventListener("click", function (event) {
         clickedBubble.dataset.number
     );
 
+
+    // =================================
+    // CORRECT BUBBLE
+    // =================================
 
     if (clickedNumber === targetNumber) {
 
@@ -300,6 +352,11 @@ gameDisplay.addEventListener("click", function (event) {
 
     }
 
+
+    // =================================
+    // WRONG BUBBLE
+    // =================================
+
     else {
 
         clickedBubble.classList.remove("wrong");
@@ -314,6 +371,10 @@ gameDisplay.addEventListener("click", function (event) {
 
 });
 
+
+// =====================================
+// START GAME
+// =====================================
 
 function startGame() {
 
@@ -351,20 +412,43 @@ function startGame() {
 
 }
 
+
+// =====================================
+// RESTART BUTTON
+// =====================================
+
 restartButton.addEventListener("click", function () {
 
     startGame();
 
 });
 
+
+// =====================================
+// RESPONSIVE RESIZE
+// =====================================
+
 let resizeTimeout = null;
+
 window.addEventListener("resize", function () {
+
     clearTimeout(resizeTimeout);
+
     resizeTimeout = setTimeout(function () {
+
         if (gameRunning) {
+
             generateBubbles();
+
         }
+
     }, 250);
+
 });
+
+
+// =====================================
+// INITIALIZE
+// =====================================
 
 startGame();
