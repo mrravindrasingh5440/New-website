@@ -47,7 +47,7 @@ let totalBubbles = 140;
 
 function randomNumber() {
 
-    return Math.floor(Math.random() * 99);
+    return Math.floor(Math.random() * 999);
 
 }
 
