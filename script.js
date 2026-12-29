@@ -1,454 +1,243 @@
+// Bubble Hit Game - by Ravindra Singh
 
-// =====================================
-// BUBBLE HIT GAME
-// Created by Ravindra Singh
-// =====================================
+const $ = (id) => document.getElementById(id);
 
+const gameArea = $("gamedisplay");
+const resultScreen = $("displayhied");
+const nextButton = $("nextLevel");
 
-// =====================================
-// SELECT ELEMENTS
-// =====================================
+const MAX_LEVEL = 100;
+const SAVE_KEY = "bubbleHitUnlockedLevel";
 
-const gameDisplay = document.querySelector("#gamedisplay");
-
-const hitValue = document.querySelector("#hitval");
-
-const timerDisplay = document.querySelector("#timer");
-
-const scoreDisplay = document.querySelector("#score");
-
-const gameOverScreen = document.querySelector("#displayhied");
-
-const finalScoreDisplay = document.querySelector("#finalscore");
-
-const restartButton = document.querySelector("#restart");
-
-
-// =====================================
-// GAME VARIABLES
-// =====================================
-
+let level = 1;
+let unlockedLevel = 1;
 let score = 0;
-
 let time = 60;
+let hits = 0;
+let goal = 10;
+let target = 0;
+let timer;
+let playing = false;
 
-let targetNumber = 0;
-
-let timerInterval = null;
-
-let gameRunning = false;
-
-let totalBubbles = 140;
-
-
-// =====================================
-// RANDOM NUMBER
-// =====================================
-
-function randomNumber() {
-
-    return Math.floor(Math.random() * 999);
-
+// get saved level
+try {
+  const saved = Number(localStorage.getItem(SAVE_KEY)) || 1;
+  unlockedLevel = Math.max(1, Math.min(MAX_LEVEL, saved));
+} catch (e) {
+  unlockedLevel = 1;
 }
 
-
-// =====================================
-// GENERATE HIT NUMBER
-// =====================================
-
-function generateHitNumber() {
-
-    targetNumber = randomNumber();
-
-    hitValue.textContent = targetNumber;
-
-    // Hit number animation
-
-    hitValue.animate(
-        [
-            {
-                transform: "scale(0.7)",
-                opacity: 0.5
-            },
-            {
-                transform: "scale(1.15)",
-                opacity: 1
-            },
-            {
-                transform: "scale(1)",
-                opacity: 1
-            }
-        ],
-        {
-            duration: 300,
-            easing: "ease-out"
-        }
-    );
-
+function saveLevel(newLevel) {
+  unlockedLevel = Math.max(unlockedLevel, newLevel);
+  try {
+    localStorage.setItem(SAVE_KEY, unlockedLevel);
+  } catch (e) {
+    console.warn("Level not saved", e);
+  }
 }
 
-
-// =====================================
-// UPDATE SCORE
-// =====================================
-
-function updateScore() {
-
-    score += 10;
-
-    scoreDisplay.textContent = score;
-
-    // Score animation
-
-    scoreDisplay.animate(
-        [
-            {
-                transform: "scale(1)",
-                color: "#7c9dff"
-            },
-            {
-                transform: "scale(1.35)",
-                color: "#35e9bd"
-            },
-            {
-                transform: "scale(1)",
-                color: "#7c9dff"
-            }
-        ],
-        {
-            duration: 300,
-            easing: "ease-out"
-        }
-    );
-
+function getDifficulty() {
+  if (level <= 10) return "EASY";
+  if (level <= 30) return "MEDIUM";
+  if (level <= 50) return "HARD";
+  if (level <= 75) return "VERY HARD";
+  return "EXTREME";
 }
 
-
-// =====================================
-// GENERATE BUBBLES
-// =====================================
-
-function generateBubbles() {
-
-    gameDisplay.innerHTML = "";
-
-    const screenWidth = window.innerWidth;
-
-    let bubbleSize = 52;
-
-    let gap = 10;
-
-    // Responsive bubble sizes
-
-    if (screenWidth <= 360) {
-
-        bubbleSize = 34;
-        gap = 7;
-
-    }
-
-    else if (screenWidth <= 600) {
-
-        bubbleSize = 39;
-        gap = 7;
-
-    }
-
-    else if (screenWidth <= 900) {
-
-        bubbleSize = 46;
-        gap = 8;
-
-    }
-
-    // Calculate columns
-
-    const areaWidth = gameDisplay.clientWidth;
-
-    const columns = Math.max(
-        1,
-        Math.floor(
-            (areaWidth + gap) / (bubbleSize + gap)
-        )
-    );
-
-    // Bubble quantity
-
-    const bubbleCount = Math.max(
-        totalBubbles,
-        columns * 10
-    );
-
-    let bubbleNumbers = [];
-
-    // Generate random numbers
-
-    for (let i = 0; i < bubbleCount; i++) {
-
-        bubbleNumbers.push(randomNumber());
-
-    }
-
-    // Make sure current target exists
-
-    if (!bubbleNumbers.includes(targetNumber)) {
-
-        const randomIndex = Math.floor(
-            Math.random() * bubbleNumbers.length
-        );
-
-        bubbleNumbers[randomIndex] = targetNumber;
-
-    }
-
-    // Shuffle bubbles
-
-    for (let i = bubbleNumbers.length - 1; i > 0; i--) {
-
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [bubbleNumbers[i], bubbleNumbers[j]] =
-            [bubbleNumbers[j], bubbleNumbers[i]];
-
-    }
-
-    // Create bubble elements
-
-    bubbleNumbers.forEach((number, index) => {
-
-        const bubble = document.createElement("div");
-
-        bubble.classList.add("bubble");
-
-        bubble.textContent = number;
-
-        bubble.dataset.number = number;
-
-        bubble.style.animationDelay =
-            `${Math.min(index * 0.002, 0.25)}s`;
-
-        gameDisplay.appendChild(bubble);
-
-    });
-
+function getGoal() {
+  if (level <= 5) return 10;
+  if (level <= 10) return 12;
+  if (level <= 20) return 14;
+  if (level <= 30) return 16;
+  if (level <= 40) return 18;
+  return 20;
 }
 
-
-// =====================================
-// START TIMER
-// =====================================
-
-function startTimer() {
-
-    clearInterval(timerInterval);
-
-    timerInterval = setInterval(function () {
-
-        if (!gameRunning) {
-            return;
-        }
-
-        time--;
-
-        timerDisplay.textContent = time;
-
-        // Timer warning animation
-
-        if (time <= 10) {
-
-            timerDisplay.style.color = "#ff657c";
-
-            timerDisplay.animate(
-                [
-                    {
-                        transform: "scale(1)"
-                    },
-                    {
-                        transform: "scale(1.15)"
-                    },
-                    {
-                        transform: "scale(1)"
-                    }
-                ],
-                {
-                    duration: 300
-                }
-            );
-
-        }
-
-        if (time <= 0) {
-
-            endGame();
-
-        }
-
-    }, 1000);
-
+// biggest number shown on bubbles
+function getNumberLimit() {
+  if (level <= 5) return 10;
+  if (level <= 10) return 20;
+  if (level <= 20) return 30;
+  if (level <= 40) return 40;
+  return 40 + Math.ceil((level - 40) / 10) * 10;
 }
 
-
-// =====================================
-// END GAME
-// =====================================
-
-function endGame() {
-
-    gameRunning = false;
-
-    clearInterval(timerInterval);
-
-    finalScoreDisplay.textContent = score;
-
-    gameOverScreen.classList.add("show");
-
+function newTarget() {
+  target = Math.floor(Math.random() * (getNumberLimit() + 1));
+  $("targetNumber").textContent = target;
+  $("targetNumber").animate(
+    [
+      { transform: "scale(.7)", opacity: 0.5 },
+      { transform: "scale(1.15)", opacity: 1 },
+      { transform: "scale(1)", opacity: 1 }
+    ],
+    { duration: 300, easing: "ease-out" }
+  );
 }
 
+function makeBubbles() {
+  const width = window.innerWidth;
+  const size = width <= 360 ? 34 : width <= 600 ? 39 : width <= 900 ? 46 : 52;
+  const gap = width <= 600 ? 7 : width <= 900 ? 8 : 10;
+  const columns = Math.max(1, Math.floor((gameArea.clientWidth + gap) / (size + gap)));
+  const total = Math.max(100 + (level - 1) * 4, columns * 10);
 
-// =====================================
-// BUBBLE CLICK EVENT
-// =====================================
+  // fill numbers 0 to limit again and again
+  const limit = getNumberLimit();
+  const numbers = [];
+  for (let i = 0; i < total; i++) {
+    numbers.push(i % (limit + 1));
+  }
 
-gameDisplay.addEventListener("click", function (event) {
+  // add extra copies of the target number
+  const copies = Math.min(12, 1 + Math.floor((level - 1) / 8));
+  for (let i = 0; i < copies; i++) {
+    numbers[i] = target;
+  }
 
-    if (!gameRunning) {
-        return;
-    }
+  // shuffle
+  for (let i = numbers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+  }
 
-    const clickedBubble = event.target.closest(".bubble");
-
-    if (!clickedBubble) {
-        return;
-    }
-
-    const clickedNumber = Number(
-        clickedBubble.dataset.number
-    );
-
-
-    // =================================
-    // CORRECT BUBBLE
-    // =================================
-
-    if (clickedNumber === targetNumber) {
-
-        clickedBubble.classList.add("correct");
-
-        // Update score
-
-        updateScore();
-
-        // Remove bubble
-
-        setTimeout(function () {
-
-            clickedBubble.remove();
-
-        }, 220);
-
-        // Generate new hit number
-
-        generateHitNumber();
-
-    }
-
-
-    // =================================
-    // WRONG BUBBLE
-    // =================================
-
-    else {
-
-        clickedBubble.classList.remove("wrong");
-
-        // Restart animation
-
-        void clickedBubble.offsetWidth;
-
-        clickedBubble.classList.add("wrong");
-
-    }
-
-});
-
-
-// =====================================
-// START GAME
-// =====================================
-
-function startGame() {
-
-    // Reset game variables
-
-    score = 0;
-
-    time = 60;
-
-    gameRunning = true;
-
-    // Reset display
-
-    scoreDisplay.textContent = score;
-
-    timerDisplay.textContent = time;
-
-    timerDisplay.style.color = "#ffbd59";
-
-    // Hide game over screen
-
-    gameOverScreen.classList.remove("show");
-
-    // Generate new hit number
-
-    generateHitNumber();
-
-    // Generate bubbles
-
-    generateBubbles();
-
-    // Start timer
-
-    startTimer();
-
+  gameArea.innerHTML = "";
+  numbers.forEach((number, i) => {
+    const bubble = document.createElement("button");
+    bubble.type = "button";
+    bubble.className = "bubble";
+    bubble.textContent = number;
+    bubble.setAttribute("aria-label", "Bubble " + number);
+    bubble.style.animationDelay = Math.min(i * 0.0015, 0.2) + "s";
+    gameArea.appendChild(bubble);
+  });
 }
 
+function updateProgress() {
+  $("progressText").textContent = `Level ${level} / ${MAX_LEVEL} • Hits ${hits}/${goal}`;
+  $("progressbar").style.width = (hits / goal) * 100 + "%";
+}
 
-// =====================================
-// RESTART BUTTON
-// =====================================
+function startGame(newLevel) {
+  clearInterval(timer);
 
-restartButton.addEventListener("click", function () {
+  level = newLevel;
+  goal = getGoal();
+  hits = 0;
+  score = 0;
+  time = 60;
+  playing = true;
 
-    startGame();
+  $("levelval").textContent = level;
+  $("difficulty").textContent = getDifficulty();
+  $("difficulty").dataset.mode = getDifficulty().toLowerCase().replace(" ", "-");
+  $("score").textContent = score;
+  $("timer").textContent = time;
+  $("timer").style.color = "#ffbd59";
+  resultScreen.classList.remove("show");
 
-});
+  updateProgress();
+  newTarget();
+  makeBubbles();
 
+  timer = setInterval(() => {
+    time--;
+    $("timer").textContent = time;
+    if (time <= 10) $("timer").style.color = "#ff657c";
+    if (time <= 0) showResult(false);
+  }, 1000);
+}
 
-// =====================================
-// RESPONSIVE RESIZE
-// =====================================
+function showResult(won) {
+  playing = false;
+  clearInterval(timer);
 
-let resizeTimeout = null;
+  $("finalscore").textContent = score;
+  $("finallevel").textContent = level;
+  $("finalhits").textContent = `${hits}/${goal}`;
 
-window.addEventListener("resize", function () {
+  const lastLevel = level === MAX_LEVEL;
 
-    clearTimeout(resizeTimeout);
+  if (!won) {
+    $("resultIcon").textContent = "⏱️";
+    $("resultTitle").textContent = "TIME'S UP!";
+    $("resultMessage").textContent = `You completed ${hits}/${goal} hits. Try again!`;
+  } else if (lastLevel) {
+    $("resultIcon").textContent = "👑";
+    $("resultTitle").textContent = "YOU BEAT ALL 100 LEVELS!";
+    $("resultMessage").textContent = "Amazing! You completed all 100 levels!";
+  } else {
+    $("resultIcon").textContent = "🏆";
+    $("resultTitle").textContent = "LEVEL COMPLETE!";
+    $("resultMessage").textContent = `Great job! Level ${level} cleared. Ready for Level ${level + 1}?`;
+  }
 
-    resizeTimeout = setTimeout(function () {
+  nextButton.style.display = won && !lastLevel ? "block" : "none";
+  resultScreen.classList.add("show");
+}
 
-        if (gameRunning) {
+function animateScore() {
+  $("score").animate(
+    [
+      { transform: "scale(1)", color: "#7c9dff" },
+      { transform: "scale(1.35)", color: "#35e9bd" },
+      { transform: "scale(1)", color: "#7c9dff" }
+    ],
+    { duration: 300, easing: "ease-out" }
+  );
+}
 
-            generateBubbles();
+gameArea.addEventListener("click", (event) => {
+  const bubble = event.target.closest(".bubble");
+  if (!playing || !bubble || bubble.disabled) return;
 
-        }
+  // wrong bubble: shake it
+  if (Number(bubble.textContent) !== target) {
+    bubble.classList.remove("wrong");
+    void bubble.offsetWidth; // restarts the animation
+    bubble.classList.add("wrong");
+    return;
+  }
 
+  bubble.classList.add("correct");
+  bubble.disabled = true;
+  score += 10;
+  hits++;
+  $("score").textContent = score;
+  animateScore();
+  updateProgress();
+
+  if (hits >= goal) {
+    playing = false;
+    clearInterval(timer);
+    setTimeout(() => {
+      if (level < MAX_LEVEL) saveLevel(level + 1);
+      showResult(true);
     }, 250);
+    return;
+  }
 
+  setTimeout(() => {
+    if (!playing) return;
+    newTarget();
+    makeBubbles();
+  }, 180);
 });
 
+$("restart").addEventListener("click", () => startGame(level));
+nextButton.addEventListener("click", () => startGame(level + 1));
 
-// =====================================
-// INITIALIZE
-// =====================================
+// remake bubbles only when screen width changes
+let lastWidth = window.innerWidth;
+let resizeTimer;
 
-startGame();
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    if (playing) makeBubbles();
+  }, 250);
+});
+
+startGame(unlockedLevel);
